@@ -31,4 +31,20 @@ public class Contact {
     public String getPhone() {
         return phone;
     }
+    // Setters används för att ändra de privata variablerna.
+
+    // Ändrar kontaktens namn.
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // Ändrar kontaktens e-postadress.
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    // Ändrar kontaktens telefonnummer.
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 }

@@ -1,18 +1,14 @@
-
 import models.Contact;
-
-import java.util.Scanner;
-import java.util.ArrayList;
 
 // Programmets startpunkt.
 
 void main() {
 
     // Scanner används för att läsa det användaren skriver.
-    Scanner scanner = new Scanner(System.in);
+   final Scanner scanner = new Scanner(System.in);
 
     // Skapar en tom lista som ska innehålla våra kontaktobjekt.
-    ArrayList<Contact> contacts = new ArrayList<>();
+   final ArrayList<Contact> contacts = new ArrayList<>();
 
     // Bestämmer om programmet ska fortsätta köras.
     boolean running = true;
@@ -39,8 +35,8 @@ void main() {
             continue;
         }
 
-        // Alternativ 5 avslutar programmet.
-        if (choice == 5) {
+        // Alternativ 6 avslutar programmet.
+        if (choice == 6) {
             IO.println("Kontaktboken avslutas!");
             running = false;
 
@@ -62,15 +58,15 @@ void main() {
 
 // Visar programmets huvudmeny.
 void showMenu() {
-
     IO.println("╔══════════════════════════════════╗");
     IO.println("║          MIN KONTAKTBOK          ║");
     IO.println("╠══════════════════════════════════╣");
     IO.println("║  1. Lägg till kontakt            ║");
     IO.println("║  2. Visa alla kontakter          ║");
     IO.println("║  3. Visa en kontakt              ║");
-    IO.println("║  4. Ta bort kontakt              ║");
-    IO.println("║  5. Avsluta                      ║");
+    IO.println("║  4. Redigera kontakt             ║");
+    IO.println("║  5. Ta bort kontakt              ║");
+    IO.println("║  6. Avsluta                      ║");
     IO.println("╚══════════════════════════════════╝");
     IO.print("          Ditt val: ");
 }
@@ -80,17 +76,18 @@ void showMenu() {
 void handleChoice(int choice, Scanner scanner, ArrayList<Contact> contacts) {
 
     switch (choice) {
-
         case 1 -> addContact(scanner, contacts);
 
         case 2 -> showAllContacts(contacts);
 
         case 3 -> showContact(scanner, contacts);
 
-        case 4 -> deleteContact(scanner, contacts);
+        case 4 -> editContact(scanner, contacts);
+
+        case 5 -> deleteContact(scanner, contacts);
 
         // Körs om användaren väljer ett nummer som inte finns i menyn.
-        default -> IO.println("Ogiltigt menyval! Välj en siffra mellan 1-5.");
+        default -> IO.println("Ogiltigt menyval! Välj en siffra mellan 1-6.");
     }
 }
 
@@ -102,7 +99,7 @@ void addContact(Scanner scanner, ArrayList<Contact> contacts) {
     String name = readName(scanner);
 
     // Läser in och validerar kontaktens e-postadress.
-    String email = readEmail(scanner, contacts);
+    String email = readEmail(scanner);
 
     String phone = readPhone(scanner);
     // Skapar ett nytt objekt av klassen Contact.
@@ -134,17 +131,8 @@ String readName(Scanner scanner) {
     }
 }
 
-// Kontrollerar om e-postadressen redan finns.
-boolean emailExists(String email, ArrayList<Contact> contacts) {
-    for (Contact contact : contacts) {
-        if (contact.getEmail().equalsIgnoreCase(email)) {
-            return true;
-        }
-    }
-    return false;
-}
 // Läser in och validerar kontaktens e-postadress.
-String readEmail(Scanner scanner, ArrayList<Contact> contacts) {
+String readEmail(Scanner scanner) {
     while (true) {
         String email = readText(scanner, "Ange e-postadress: ");
 
@@ -152,8 +140,6 @@ String readEmail(Scanner scanner, ArrayList<Contact> contacts) {
             IO.println("E-postadressen får inte vara tom!");
         } else if (!email.contains("@") || !email.contains(".")) {
             IO.println("Ange en giltig e-postadress!");
-        } else if (emailExists(email, contacts)) {
-            IO.println("E-postadressen finns redan!");
         } else {
             return email;
         }
@@ -175,6 +161,7 @@ String readPhone(Scanner scanner) {
 }
 // Visar alla kontakter som finns i listan.
 void showAllContacts(ArrayList<Contact> contacts) {
+IO.println();
 
     // Kontrollerar om kontaktlistan är tom.
     if (contacts.isEmpty()) {
@@ -243,6 +230,58 @@ void showContact(Scanner scanner, ArrayList<Contact> contacts) {
     IO.println("Namn: " + contact.getName());
     IO.println("E-post: " + contact.getEmail());
     IO.println("Telefon: " + contact.getPhone());
+}
+// Låter användaren redigera en befintlig kontakt.
+void editContact(Scanner scanner, ArrayList<Contact> contacts) {
+
+    // Kontrollerar om kontaktlistan är tom.
+    if (contacts.isEmpty()) {
+        IO.println("Inga kontakter finns att redigera.");
+        return;
+    }
+
+    // Visar en numrerad lista med kontakternas namn.
+    showContactNames(contacts);
+
+// Läser in vilken kontakt användaren vill redigera.
+    IO.print("Ange numret på kontakten du vill redigera: ");
+    String input = scanner.nextLine();
+
+    int contactNumber;
+
+    try {
+        contactNumber = Integer.parseInt(input);
+    } catch (NumberFormatException e) {
+        IO.println("Du måste ange en siffra!");
+        return;
+    }
+
+// Kontrollerar att den valda kontakten finns.
+    if (contactNumber < 1 || contactNumber > contacts.size()) {
+        IO.println("Kontakten finns inte!");
+        return;
+    }
+
+// Hämtar kontaktobjektet som ska redigeras.
+    Contact contact = contacts.get(contactNumber - 1);
+
+// Visar vilken kontakt användaren har valt.
+    IO.println("Du har valt att redigera: " + contact.getName());
+
+// Läser in och validerar de nya uppgifterna.
+    String name = readName(scanner);
+    String email = readEmail(scanner);
+    String phone = readPhone(scanner);
+
+
+// Uppdaterar kontaktens uppgifter.
+    contact.setName(name);
+    contact.setEmail(email);
+    contact.setPhone(phone);
+
+
+// Bekräftar att kontakten har uppdaterats.
+    IO.println("Kontakten har uppdaterats!");
 }
 
 

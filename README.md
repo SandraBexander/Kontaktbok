@@ -10,3 +10,9 @@ Individuell examination i Java.
 - Redigera befintliga kontakter.
 - Ta bort kontakter.
 - Validera inmatning och hantera fel.
+- Sparar kontakt till fil.
+
+## Filhantering
+
+Kontakterna sparas i contacts.json när programmet
+avslutas och läses in när programmet startas igen.

@@ -1,14 +1,22 @@
 import models.Contact;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
-// Programmets startpunkt.
+Path file = Path.of("contacts.json");
+Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
 void main() {
 
+
     // Scanner används för att läsa det användaren skriver.
-   final Scanner scanner = new Scanner(System.in);
+    final Scanner scanner = new Scanner(System.in);
 
     // Skapar en tom lista som ska innehålla våra kontaktobjekt.
-   final ArrayList<Contact> contacts = new ArrayList<>();
+    final ArrayList<Contact> contacts = new ArrayList<>();
+
+    // Läser in tidigare sparade kontakter.
+    loadContacts(contacts);
+
 
     // Bestämmer om programmet ska fortsätta köras.
     boolean running = true;
@@ -37,6 +45,7 @@ void main() {
 
         // Alternativ 6 avslutar programmet.
         if (choice == 6) {
+            saveContacts(contacts);
             IO.println("Kontaktboken avslutas!");
             running = false;
 
@@ -71,7 +80,6 @@ void showMenu() {
     IO.print("          Ditt val: ");
 }
 
-
 // Bestämmer vilken metod som ska köras beroende på menyvalet.
 void handleChoice(int choice, Scanner scanner, ArrayList<Contact> contacts) {
 
@@ -90,7 +98,6 @@ void handleChoice(int choice, Scanner scanner, ArrayList<Contact> contacts) {
         default -> IO.println("Ogiltigt menyval! Välj en siffra mellan 1-6.");
     }
 }
-
 
 // Låter användaren skapa en ny kontakt.
 void addContact(Scanner scanner, ArrayList<Contact> contacts) {
@@ -111,11 +118,13 @@ void addContact(Scanner scanner, ArrayList<Contact> contacts) {
     // Bekräftar att kontakten har lagts till.
     IO.println("Kontakten har lagts till!");
 }
+
 // Läser in text och tar bort onödiga mellanslag.
 String readText(Scanner scanner, String question) {
     IO.print(question);
     return scanner.nextLine().trim();
 }
+
 // Läser in och validerar kontaktens namn.
 String readName(Scanner scanner) {
     while (true) {
@@ -145,6 +154,7 @@ String readEmail(Scanner scanner) {
         }
     }
 }
+
 // Läser in och validerar kontaktens telefonnummer.
 String readPhone(Scanner scanner) {
     while (true) {
@@ -159,9 +169,10 @@ String readPhone(Scanner scanner) {
         }
     }
 }
+
 // Visar alla kontakter som finns i listan.
 void showAllContacts(ArrayList<Contact> contacts) {
-IO.println();
+    IO.println();
 
     // Kontrollerar om kontaktlistan är tom.
     if (contacts.isEmpty()) {
@@ -188,6 +199,7 @@ void showContactNames(ArrayList<Contact> contacts) {
         IO.println((i + 1) + ". " + contacts.get(i).getName());
     }
 }
+
 // Visar information om en specifik kontakt.
 void showContact(Scanner scanner, ArrayList<Contact> contacts) {
 
@@ -231,6 +243,7 @@ void showContact(Scanner scanner, ArrayList<Contact> contacts) {
     IO.println("E-post: " + contact.getEmail());
     IO.println("Telefon: " + contact.getPhone());
 }
+
 // Låter användaren redigera en befintlig kontakt.
 void editContact(Scanner scanner, ArrayList<Contact> contacts) {
 
@@ -329,4 +342,34 @@ void pauseMenu(Scanner scanner) {
     IO.println();
     IO.print("Tryck Enter för att återgå till menyn.");
     scanner.nextLine();
+}
+
+//sparar kontakterna till filen
+void saveContacts(ArrayList<Contact> contacts) {
+    try {
+        Files.writeString(file, gson.toJson(contacts));
+        IO.println("Sparade " + contacts.size() + " kontakter.");
+    } catch (IOException e) {
+        IO.println("Kunde inte spara: " + e.getMessage());
+    }
+}
+
+// Läser in sparade kontakter från filen.
+void loadContacts(ArrayList<Contact> contacts) {
+    if (!Files.exists(file)) {
+        return;
+    }
+    try {
+        String json = Files.readString(file);
+        Contact[] loadedContacts = gson.fromJson(json, Contact[].class);
+        if (loadedContacts == null) {
+            return;
+        }
+        for (Contact contact : loadedContacts) {
+            contacts.add(contact);
+        }
+
+    } catch (IOException e) {
+        IO.println("Kunde inte läsa filen: " + e.getMessage());
+    }
 }
